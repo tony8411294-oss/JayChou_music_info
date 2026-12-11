@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f5f6f5">
+    <meta name="description" content="周杰倫歌曲調性資料庫，整理歌曲、專輯、調性與速度資訊。">
+    <title>周杰倫歌曲調性百科｜Jay Chou's song music info</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <main class="page-shell">
+      <header class="page-heading">
+        <h1 id="page-title">周杰倫歌曲調性百科</h1>
+        <p class="page-subtitle">Jay Chou's song music info</p>
+        <p class="page-byline">by ynotpiano</p>
+      </header>
+
+      <nav class="mode-tabs" role="tablist" aria-label="功能模式">
+        <button id="details-tab" class="mode-tab" type="button" role="tab" aria-selected="true" aria-controls="details-panel" tabindex="0">歌曲詳細資料</button>
+        <button id="mix-tab" class="mode-tab" type="button" role="tab" aria-selected="false" aria-controls="mix-panel" tabindex="-1">接歌模式</button>
+      </nav>
+
+      <section id="details-panel" class="tab-panel" role="tabpanel" aria-labelledby="details-tab" tabindex="0">
+        <section class="stats-cards" aria-label="歌曲與專輯統計">
+          <article class="overview-card">
+            <span class="overview-label">歌曲</span>
+            <div class="overview-metric">
+              <strong id="track-count" class="overview-value">—</strong>
+              <span class="overview-unit">首</span>
+            </div>
+          </article>
+          <article class="overview-card">
+            <span class="overview-label">專輯</span>
+            <div class="overview-metric">
+              <strong id="album-count" class="overview-value">—</strong>
+              <span class="overview-unit">張</span>
+            </div>
+          </article>
+        </section>
+
+        <section class="library" aria-labelledby="library-title">
+          <h2 id="library-title" class="sr-only">歌曲列表</h2>
+          <p id="data-status" class="sr-only" role="status" aria-live="polite">正在載入資料…</p>
+
+          <label class="search-box table-search">
+            <span class="sr-only">搜尋歌曲、專輯、調性或 BPM</span>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 4.5 4.5"></path></svg>
+            <input id="search-input" type="search" placeholder="搜尋歌曲、專輯、調性或 BPM…" autocomplete="off">
+          </label>
+
+          <div id="error-panel" class="error-panel" hidden>
+            <p>暫時無法載入試算表資料，請確認網路連線後重試。</p>
+            <button id="retry-button" class="retry-button" type="button">重新載入</button>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col" class="track-number" aria-sort="none"><button class="sort-button" data-sort="sequence" type="button"># <span aria-hidden="true">↕</span></button></th>
+                  <th scope="col" aria-sort="none"><button class="sort-button" data-sort="title" type="button">歌曲 <span aria-hidden="true">↕</span></button></th>
+                  <th scope="col" aria-sort="none"><button class="sort-button" data-sort="album" type="button">專輯 <span aria-hidden="true">↕</span></button></th>
+                  <th scope="col" aria-sort="none"><button class="sort-button" data-sort="key" type="button">調性 <span aria-hidden="true">↕</span></button></th>
+                  <th scope="col" aria-sort="none"><button class="sort-button" data-sort="bpm" type="button">BPM <span aria-hidden="true">↕</span></button></th>
+                </tr>
+              </thead>
+              <tbody id="song-list">
+                <tr><td class="table-message" colspan="5">正在連線至公開試算表…</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </section>
+
+      <section id="mix-panel" class="tab-panel" role="tabpanel" aria-labelledby="mix-tab" tabindex="0" hidden>
+        <header class="mix-heading">
+          <p class="mix-eyebrow">MIX MODE</p>
+          <h2>接歌模式</h2>
+          <p>選定目前播放的歌曲後，立即產生連續接歌順序。</p>
+        </header>
+        <form id="mix-form" class="mix-form">
+          <label for="mix-song-input">目前播放歌曲 <span>第 0 首</span></label>
+          <div class="mix-input-row">
+            <div class="mix-input-wrap">
+              <input id="mix-song-input" type="search" role="combobox" aria-autocomplete="list" aria-controls="song-options" aria-expanded="false" placeholder="輸入或選擇歌曲名稱…" autocomplete="off" required>
+              <div id="song-options" class="song-options" role="listbox" aria-label="歌曲建議" hidden></div>
+            </div>
+          </div>
+          <p class="mix-hint">全程相對第 0 首：調性距離 ≤5 半音、BPM ±10；相鄰歌曲：調性距離 ≤3 半音、BPM ±5。多首符合時優先選 BPM 差距最小者。</p>
+          <p id="mix-error" class="mix-error" role="alert" hidden></p>
+        </form>
+
+        <section id="mix-results" class="mix-results" aria-labelledby="mix-results-title" hidden>
+          <div class="mix-results-heading">
+            <h2 id="mix-results-title">接歌順序</h2>
+            <button id="clear-mix" class="mix-clear" type="button">清除</button>
+          </div>
+          <p class="mix-list-hint">長按歌曲卡片可跳過；長按紅色歌曲可恢復。第 0 首固定為計算基準。</p>
+          <ol id="mix-list" class="mix-list"></ol>
+          <p id="mix-stop" class="mix-stop"></p>
+        </section>
+      </section>
+
+      <footer class="footer">
+        <span>資料由公開 Google 試算表即時提供</span>
+        <span>MADE FOR MUSIC LOVERS <span class="footer-star">✳</span></span>
+      </footer>
+    </main>
+  </body>
+</html>
